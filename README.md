@@ -1,211 +1,167 @@
-# SkyLink Airline Reservation System — Backend API
+# SkyLink — Airline Reservation System API
 
-A web-based airline reservation system built with FastAPI and Supabase (PostgreSQL). This backend provides RESTful API endpoints for flight searching, ticket booking, payment processing, and admin management.
+A production-ready REST API powering a full-stack airline reservation platform. Handles the complete flight booking lifecycle, real-time payment processing via PayMongo, ML-powered revenue forecasting and demand analytics, and a full admin management suite — built with FastAPI, async PostgreSQL, and Redis.
+
+🌐 **Live API:** [skylink-api.vercel.app](https://skylink-api.vercel.app)  
+🎥 **Demo:** [Watch on Google Drive](https://drive.google.com/your-link-here)  
+💻 **Frontend Repo:** [skylink-frontend](https://github.com/your-username/skylink-frontend)
 
 ---
 
 ## Tech Stack
 
-- **Framework:** FastAPI (Python 3.11)
-- **Database:** Supabase (PostgreSQL) via SQLAlchemy
-- **Authentication:** JWT (python-jose + passlib)
-- **ORM:** SQLAlchemy + Alembic (migrations)
-- **Server:** Uvicorn
-- **Project Management:** Jira + GitHub (connected via Atlassian app)
-- **CI/CD:** GitHub Actions
+| Layer | Tech |
+|-------|------|
+| Framework | FastAPI + Python 3.11 |
+| Database | PostgreSQL (Supabase) + SQLAlchemy 2 (async) |
+| Migrations | Alembic |
+| Caching | Redis |
+| Auth | JWT + Google OAuth2 + bcrypt |
+| Payments | PayMongo |
+| Email | FastAPI-Mail (SMTP) |
+| ML | scikit-learn |
+| Rate Limiting | SlowAPI |
+| Server | Uvicorn (ASGI) |
+| Containerization | Docker + Docker Compose |
+| Testing | pytest |
+| Linting | Ruff |
 
 ---
 
-## Project Structure
+## Key Features
 
-```
-skylink-api/
-├── app/
-│   ├── main.py              # FastAPI app entry point
-│   ├── database.py          # Database connection
-│   ├── ...
-├── requirements.txt         # Python dependencies
-├── Dockerfile               # Docker configuration
-├── docker-compose.yml       # Docker Compose configuration
-├── .env                     # Environment variables (not committed)
-├── .env.example             # Environment variable template
-├── .gitignore
-├── .dockerignore            # Docker ignore patterns
-...
-```
+**Flight Management**
+- Async flight search with Redis caching — cache hit serves results instantly, cache invalidated automatically on any flight mutation
+- Full CRUD for flights with per-seat-class pricing tied to aircraft configuration
+- Duplicate flight number detection and origin/destination validation
+
+**Booking Lifecycle**
+- Create, view, reschedule, and cancel bookings
+- Seat availability tracked per cabin class per flight
+- Bookings with existing records are protected from accidental flight deletion
+
+**Payments**
+- PayMongo integration supporting card, GCash, PayMaya, and GrabPay
+- Payment intent creation and status retrieval
+- Async HTTP client (httpx) for non-blocking payment gateway calls
+
+**Authentication**
+- JWT-based auth with configurable expiry
+- Google OAuth2 login
+- Email OTP verification, forgot password, and reset password flows
+- Login attempt tracking and bcrypt password hashing
+
+**ML Analytics (Admin)**
+- Revenue forecasting up to 12 months ahead
+- Flight demand forecasting
+- Cancellation risk scoring per booking
+- Revenue anomaly detection
+- Dynamic pricing suggestions per flight
+
+**Admin Suite**
+- Dashboard KPIs and system overview
+- Full CRUD for flights, aircraft, airports, and promotions
+- Booking and user management
+- Revenue and booking reports
+
+**Infrastructure**
+- Row Level Security enforced at the database level via Supabase
+- Rate limiting per endpoint via SlowAPI
+- CORS and trusted host middleware
+- Fully async — SQLAlchemy 2 + asyncpg throughout
+- API docs available at `/docs` in debug mode only
 
 ---
 
-## Running with Docker
+## API Overview
 
-The easiest way to run the application and its database is using Docker.
+Base URL: `/api/v1`
+
+| Domain | Endpoints |
+|--------|-----------|
+| Auth | Register, login, Google OAuth, OTP verify, forgot/reset password |
+| Flights | Search with filters, get by ID |
+| Bookings | Create, list, get, reschedule, cancel |
+| Payments | Create payment intent, retrieve status |
+| Promotions | List active promotions |
+| Airports | List public airports |
+| PNR | Check booking status by reference (`/api/pnr/status`) |
+| Admin — Flights | Full CRUD + seat pricing |
+| Admin — Aircraft | Full CRUD |
+| Admin — Airports | Full CRUD |
+| Admin — Bookings | View and manage all bookings |
+| Admin — Promotions | Full CRUD |
+| Admin — Users | View and manage all users |
+| Admin — Dashboard | KPIs and system overview |
+| Admin — Reports | Revenue, bookings, cancellation rate |
+| Admin — ML | Forecasting, anomaly detection, pricing suggestions |
+
+---
+
+## Database
+
+- **PostgreSQL** via Supabase with Row Level Security enforced at the DB level
+- **Alembic** for versioned migrations
+- Key tables: users, flights, aircraft, aircraft seats, airports, bookings, payments, promotions, login attempts
+- Async queries via SQLAlchemy 2 + asyncpg
+
+---
+
+## Local Setup
 
 ### Prerequisites
-- [Docker](https://docs.docker.com/get-docker/)
-- [Docker Compose](https://docs.docker.com/compose/install/)
-
-### Setup and Run
-1. **Prepare Environment Variables**
-   Ensure you have a `.env` file in the root directory. You can copy it from `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-
-2. **Build and Start**
-   ```bash
-   docker compose up --build
-   ```
-
-This command will:
-- Build the FastAPI application image.
-- Start a PostgreSQL container.
-- Run database migrations automatically.
-- Start the API server at `http://localhost:8000`.
-
-### Useful Commands
-- **Stop containers:** `docker compose down`
-- **View logs:** `docker compose logs -f api`
-- **Run migrations manually:** `docker compose exec api alembic upgrade head`
-
----
-
-## Getting Started
-
-### Prerequisites
-
 - Python 3.11
-- Git
-- Supabase account
+- PostgreSQL or Supabase account
+- Redis
 
-### Installation
+### Steps
 
-1. **Clone the repository**
 ```bash
-git clone https://github.com/Kazuhisaa/skylink-backend.git
-cd skylink-backend
-```
+# 1. Clone the repository
+git clone https://github.com/your-username/skylink-api.git
+cd skylink-api
 
-2. **Create and activate virtual environment**
-```bash
-# Windows
-py -3.11 -m venv venv
-venv\Scripts\activate
-
-# Mac/Linux
+# 2. Create and activate virtual environment
 python3.11 -m venv venv
-source venv/bin/activate
-```
+source venv/bin/activate  # Windows: venv\Scripts\activate
 
-3. **Install dependencies**
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
+
+# 4. Set up environment variables
+cp .env.example .env
+# Fill in your values in .env
+
+# 5. Run database migrations
+alembic upgrade head
+
+# 6. Start the server
+uvicorn app.main:app --reload
 ```
 
-4. **Set up environment variables**
+API runs at `http://localhost:8000`. Docs at `/docs` when `DEBUG=true`.
 
-Copy `.env.example` to `.env` and fill in your values:
+---
+
+## Docker Setup
+
 ```bash
-copy .env.example .env
+cp .env.example .env
+docker compose up --build
 ```
 
-`.env` contents:
-```env
-SUPABASE_URL=your-supabase-url
-SUPABASE_KEY=your-supabase-key
-DATABASE_URL=postgresql://postgres:your-password@db.your-project.supabase.co:5432/postgres
-JWT_SECRET_KEY=your-secret-key
-JWT_ALGORITHM=HS256
-```
+Starts the API, runs migrations automatically, and connects to Redis.
 
-5. **Run the development server**
 ```bash
-uvicorn main:app --reload
+# Stop
+docker compose down
+
+# Logs
+docker compose logs -f api
+
+# Manual migration
+docker compose exec api alembic upgrade head
 ```
-
-6. **Access the API docs**
-
-Open your browser and go to:
-```
-http://localhost:8000/docs
-```
-
----
-
-## API Endpoints
-
-### Auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Login and get JWT token |
-
-### Flights
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/flights` | Search and filter flights |
-| GET | `/flights/{id}` | Get flight details |
-
-### Bookings
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/bookings` | Book a ticket |
-| DELETE | `/bookings/{id}` | Cancel a booking |
-| PUT | `/bookings/{id}` | Reschedule a booking |
-| GET | `/bookings` | View booking history |
-
-### Admin
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/admin/flights` | Add a new flight |
-| PUT | `/admin/flights/{id}` | Edit a flight |
-| DELETE | `/admin/flights/{id}` | Delete a flight |
-| GET | `/admin/users` | View all users |
-| GET | `/admin/reports` | View booking reports |
-
----
-
-## Git Workflow
-
-This project follows a feature branch workflow connected to Jira:
-
-```
-main                    # Production-ready code
-└── develop             # Integration branch
-    └── feature/SKYLINK-{issue-number}-{description}
-```
-
-### Branch Naming Convention
-```
-feature/SKYLINK-6-user-registration
-feature/SKYLINK-8-jwt-token
-```
-
-### Commit Message Convention
-```
-SKYLINK-{issue-number}: short description of change
-
-Example:
-SKYLINK-6: implement user registration endpoint
-```
-
-### Pull Request Process
-1. Create a branch from `main` using the Jira issue key
-2. Write code and commit with Jira issue key in the message
-3. Push branch and open a Pull Request
-4. GitHub Actions CI will automatically run tests
-5. PR must pass all checks before merging
-6. Merging PR automatically updates Jira issue to Done
-
----
-
-## CI/CD Pipeline
-
-GitHub Actions runs automatically on every push and PR:
-
-- Install Python dependencies
-- Run pytest test suite
-- Check code style with flake8
-- Block merge if any check fails
 
 ---
 
@@ -213,19 +169,35 @@ GitHub Actions runs automatically on every push and PR:
 
 | Variable | Description |
 |----------|-------------|
-| `SUPABASE_URL` | Your Supabase project URL |
-| `SUPABASE_KEY` | Your Supabase publishable key |
-| `DATABASE_URL` | PostgreSQL connection string from Supabase |
-| `JWT_SECRET_KEY` | Secret key for JWT token signing |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `REDIS_URL` | Redis connection URL |
+| `JWT_SECRET_KEY` | Secret key for JWT signing |
 | `JWT_ALGORITHM` | JWT algorithm (default: HS256) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token expiry in minutes |
+| `FRONTEND_URL` | Allowed frontend origin |
+| `ALLOWED_ORIGINS` | Comma-separated CORS origins |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_KEY` | Supabase anon or service key |
+| `GOOGLE_CLIENT_ID` | Google OAuth2 client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth2 client secret |
+| `MAIL_USERNAME` | SMTP username |
+| `MAIL_PASSWORD` | SMTP password |
+| `MAIL_FROM` | Sender email address |
+| `MAIL_SERVER` | SMTP server (default: smtp.gmail.com) |
+| `PAYMONGO_SECRET_KEY` | PayMongo secret key |
+| `PAYMONGO_PUBLIC_KEY` | PayMongo public key |
+| `PAYMONGO_WEBHOOK_SECRET` | PayMongo webhook secret |
+| `DEBUG` | Enables `/docs` and debug mode |
 
-> **Never commit your `.env` file.** Share credentials with teammates via private message only.
+> Never commit your `.env` file.
 
+---
 
-## Jira Project
+## Running Tests
 
-Track all issues and sprint progress on our Jira board:
-[SkyLink Jira Board](https://jebreilblancada.atlassian.net/jira/software/projects/SKYLINK/boards)
+```bash
+pytest
+```
 
 ---
 
