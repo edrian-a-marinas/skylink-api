@@ -1,6 +1,6 @@
 # Skylink — Flight Booking & Reservation Management API
 
-🔗 **[Live Demo](#)** · 🎬 **[Demo Video](#)** · 💻 **[Frontend Repo](#)**
+🔗 **[Live Demo](skylink-frontend-two.vercel.app)** · 🎬 **[Demo Video](https://drive.google.com/file/d/1qPAw76EiD4wf2H8K3PXTD4AjTSnyFDEk/view?usp=sharing)** · 💻 **[Frontend Repo](https://github.com/edrian-a-marinas/skylink-client)**
 
 ## What It Does
 Booking a flight and then trying to manage it — reschedule, cancel, track a PNR, pay — often means dealing with a patchwork of systems that don't talk to each other. Skylink is a backend API that handles the full lifecycle of a flight booking in one place: search and pricing, seat-class inventory, passenger details, payments via PayMongo, rescheduling and cancellation with audit history, and role-based access for passengers and admins.
@@ -17,6 +17,7 @@ Booking a flight and then trying to manage it — reschedule, cancel, track a PN
 - **Promo codes** — apply discount codes to lower the price of a booking.
 - **PNR lookup** — check a booking's status anytime using its reservation reference.
 - **Admin dashboard** — manage flights, bookings, users, and promotions from one place.
+- **ML-powered insights** — revenue forecasts, route demand predictions, cancellation risk scoring, and dynamic pricing suggestions, generated from real booking data.
 
 ---
 
@@ -39,7 +40,8 @@ flowchart LR
 | Layer | Technology |
 |-------|------------|
 | Backend | Python, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Pytest, asyncio, SlowAPI |
-| Frontend | React, TypeScript, TanStack, Zod, Zustand, Axios, React Hook Form, TailwindCSS |
+| Frontend | React, TypeScript, TanStack, Zod, Axios, React Hook Form, TailwindCSS |
+| AI / ML | scikit-learn (Linear/Logistic Regression), NumPy — forecasting, prediction, dynamic pricing suggestions (seeded datas) |
 | Auth | JWT, Google OAuth, bcrypt password hashing, OTP email verification |
 | Security | Role-based dependencies, Rate limiting, CORS, Trusted Host, ORM-protected SQL, PayMongo webhook signature verification |
 | Performance | Redis (cache + rate limiting), end-to-end pagination, Tanstack Query, database indexes |
