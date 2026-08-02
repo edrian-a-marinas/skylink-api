@@ -1,6 +1,6 @@
 # Skylink — Flight Booking & Reservation Management API
 
-🔗 **[Live Demo](skylink-frontend-two.vercel.app)** · 🎬 **[Demo Video](https://drive.google.com/file/d/1qPAw76EiD4wf2H8K3PXTD4AjTSnyFDEk/view?usp=sharing)** · 💻 **[Frontend Repo](https://github.com/edrian-a-marinas/skylink-client)**
+🔗 **[Live Demo](https://skylink-frontend-two.vercel.app/)** · 🎬 **[Demo Video](https://drive.google.com/file/d/1qPAw76EiD4wf2H8K3PXTD4AjTSnyFDEk/view?usp=sharing)** · 💻 **[Frontend Repo](https://github.com/edrian-a-marinas/skylink-client)**
 
 ## What It Does
 Booking a flight and then trying to manage it — reschedule, cancel, track a PNR, pay — often means dealing with a patchwork of systems that don't talk to each other. Skylink is a backend API that handles the full lifecycle of a flight booking in one place: search and pricing, seat-class inventory, passenger details, payments via PayMongo, rescheduling and cancellation with audit history, and role-based access for passengers and admins.
